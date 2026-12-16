@@ -100,10 +100,57 @@ const answerExplanation = document.getElementById("answer-explanation");
 const previousButton = document.getElementById("previous-button");
 const nextButton = document.getElementById("next-button");
 const cardPosition = document.getElementById("card-position");
+const masteredButton = document.getElementById("mastered-button");
+const progressBar = document.getElementById("learning-progress");
+const progressText = document.getElementById("progress-text");
+const resetButton = document.getElementById("reset-button");
+const shuffleButton = document.getElementById("shuffle-button");
+const studyMessage = document.getElementById("study-message");
+const storageNote = document.getElementById("storage-note");
+const storageKey = "python-flashcard-progress-v1";
+
+// Keep the original card numbers even when the display order changes.
+const cardOrder = cards.map((card, index) => index);
 let currentIndex = 0;
+let mastered = loadProgress();
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved) && saved.length === cards.length &&
+        saved.every(value => typeof value === "boolean")) {
+      return saved;
+    }
+  } catch (error) {
+    storageNote.textContent = "Saved progress could not be loaded.";
+  }
+  return cards.map(() => false);
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(mastered));
+    storageNote.textContent = "Progress is saved in this browser.";
+  } catch (error) {
+    storageNote.textContent = "Progress cannot be saved after closing this page.";
+  }
+}
+
+function updateProgress() {
+  const count = mastered.filter(value => value).length;
+  const percent = Math.round(count / cards.length * 100);
+  progressBar.max = cards.length;
+  progressBar.value = count;
+  progressText.textContent = `${count} of ${cards.length} mastered (${percent}%)`;
+
+  const isMastered = mastered[cardOrder[currentIndex]];
+  masteredButton.textContent = isMastered ? "Mastered — undo" : "Mark as mastered";
+  masteredButton.setAttribute("aria-pressed", String(isMastered));
+  resetButton.disabled = count === 0;
+}
 
 function renderCard() {
-  const card = cards[currentIndex];
+  const card = cards[cardOrder[currentIndex]];
   questionText.textContent = card.question;
   questionCodeBlock.hidden = !card.code;
   questionCode.textContent = card.code || "";
@@ -116,6 +163,8 @@ function renderCard() {
   previousButton.disabled = currentIndex === 0;
   nextButton.disabled = currentIndex === cards.length - 1;
   cardPosition.textContent = `Card ${currentIndex + 1} of ${cards.length}`;
+  studyMessage.textContent = "";
+  updateProgress();
 }
 
 flipButton.addEventListener("click", () => {
@@ -137,6 +186,36 @@ nextButton.addEventListener("click", () => {
     currentIndex += 1;
     renderCard();
   }
+});
+
+masteredButton.addEventListener("click", () => {
+  const cardId = cardOrder[currentIndex];
+  mastered[cardId] = !mastered[cardId];
+  saveProgress();
+  updateProgress();
+  studyMessage.textContent = mastered[cardId] ? "Card marked as mastered." : "Mastered mark removed.";
+});
+
+resetButton.addEventListener("click", () => {
+  if (window.confirm("Reset all learning progress?")) {
+    mastered = cards.map(() => false);
+    saveProgress();
+    updateProgress();
+    studyMessage.textContent = "Learning progress reset.";
+  }
+});
+
+shuffleButton.addEventListener("click", () => {
+  // Fisher-Yates shuffle: swap each entry with a random earlier entry or itself.
+  for (let i = cardOrder.length - 1; i > 0; i -= 1) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+    const temp = cardOrder[i];
+    cardOrder[i] = cardOrder[randomIndex];
+    cardOrder[randomIndex] = temp;
+  }
+  currentIndex = 0;
+  renderCard();
+  studyMessage.textContent = "Cards shuffled. Your progress is unchanged.";
 });
 
 renderCard();

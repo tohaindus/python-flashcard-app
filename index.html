@@ -15,6 +15,15 @@
         <p class="intro">One beginner deck: variables, data types, conditionals, and loops. Think of an answer, then flip the card to check.</p>
       </header>
 
+      <section class="progress-panel" aria-label="Learning progress">
+        <div class="progress-heading">
+          <label for="learning-progress">Learning progress</label>
+          <span id="progress-text" role="status">0 of 16 mastered (0%)</span>
+        </div>
+        <progress id="learning-progress" value="0" max="16"></progress>
+        <p id="storage-note" class="storage-note">Progress is saved in this browser.</p>
+      </section>
+
       <section class="card" aria-label="Python flashcard">
         <div id="card-content" aria-live="polite" aria-atomic="true">
           <div id="question">
@@ -34,6 +43,14 @@
           <button id="next-button" type="button">Next</button>
         </nav>
         <p id="card-position" class="card-position" role="status">Card 1 of 16</p>
+        <div class="study-tools">
+          <button id="mastered-button" type="button" aria-pressed="false">Mark as mastered</button>
+          <div class="study-actions">
+            <button id="shuffle-button" type="button">Shuffle cards</button>
+            <button id="reset-button" type="button">Reset progress</button>
+          </div>
+          <p id="study-message" class="study-message" role="status"></p>
+        </div>
       </section>
     </main>
   </body>
