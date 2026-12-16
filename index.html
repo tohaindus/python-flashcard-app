@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Python Basics — Flashcard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">A little practice, one concept at a time</p>
+        <h1>Python basics learning</h1>
+        <p class="intro">One beginner deck: variables, data types, conditionals, and loops. Think of an answer, then flip the card to check.</p>
+      </header>
+
+      <section class="card" aria-label="Python flashcard">
+        <div id="card-content" aria-live="polite" aria-atomic="true">
+          <div id="question">
+            <p class="eyebrow">Question</p>
+            <h2 id="question-text">What is a variable in Python?</h2>
+            <pre id="question-code-block" tabindex="0" aria-label="Python code to review" hidden><code id="question-code"></code></pre>
+          </div>
+          <div id="answer" hidden>
+            <p class="eyebrow">Answer</p>
+            <h2 id="answer-text">A variable is a name that refers to a value.</h2>
+            <p id="answer-explanation">Use = to assign a value to a name. For example, age = 25 makes age refer to the number 25.</p>
+          </div>
+        </div>
+        <button id="flip-button" type="button" aria-controls="card-content">Show answer</button>
+        <nav class="navigation" aria-label="Flashcard navigation">
+          <button id="previous-button" type="button" disabled>Previous</button>
+          <button id="next-button" type="button">Next</button>
+        </nav>
+        <p id="card-position" class="card-position" role="status">Card 1 of 16</p>
+      </section>
+    </main>
+  </body>
+</html>
